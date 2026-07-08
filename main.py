@@ -12,12 +12,20 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 
 # ⚠️ 여기에 API 키 6개를 다시 입력하세요
 NAVER_API_URL = "https://api.naver.com"
-CUSTOMER_ID = "4438312"
-API_KEY = "01000000000fc6a0a2f369bddc3342e81f6cea0ac4ffd9be04e6aa3ed51c33555dd4527a73"
-SECRET_KEY = "AQAAAAAPxqCi82m93DNC6B9s6grETvS8X4FM8NUk/AwYCGeklA=="
-DATALAB_CLIENT_ID = "Me8UB8g8EvqX4_AUk3G3"
-DATALAB_CLIENT_SECRET = "85w8pzZZZB"
-GEMINI_API_KEY = "AQ.Ab8RN6K0Fw4gDxBpRr5RZm8Eoy4ZVMG9XFp3b9Thc3egjIhXtw"
+import os
+# ... 기존 import문 ...
+
+# 💡 하드코딩된 API 키를 삭제하고 환경 변수에서 가져오도록 수정
+NAVER_API_URL = "https://api.naver.com"
+CUSTOMER_ID = os.environ.get("4438312")
+API_KEY = os.environ.get("01000000000fc6a0a2f369bddc3342e81f6cea0ac4ffd9be04e6aa3ed51c33555dd4527a73")
+SECRET_KEY = os.environ.get("AQAAAAAPxqCi82m93DNC6B9s6grETvS8X4FM8NUk/AwYCGeklA==")
+DATALAB_CLIENT_ID = os.environ.get("Me8UB8g8EvqX4_AUk3G3")
+DATALAB_CLIENT_SECRET = os.environ.get("85w8pzZZZB")
+GEMINI_API_KEY = os.environ.get("AQ.Ab8RN6K0Fw4gDxBpRr5RZm8Eoy4ZVMG9XFp3b9Thc3egjIhXtw")
+
+genai.configure(api_key=GEMINI_API_KEY)
+# ... 나머지 코드는 동일 ...
 
 genai.configure(api_key=GEMINI_API_KEY)
 
