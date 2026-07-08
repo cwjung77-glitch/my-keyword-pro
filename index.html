@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <!-- 💡 모바일 화면 비율을 맞추는 핵심 메타 태그 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>My Keyword Pro</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --primary: #10B981; --primary-dark: #059669; --bg-color: #F9FAFB; --text-main: #111827; --border-color: #E5E7EB; }
+        body { font-family: 'Pretendard', sans-serif; margin: 0; background: var(--bg-color); color: var(--text-main); }
+        
+        header { background: #fff; padding: 25px 20px; text-align: center; border-bottom: 1px solid var(--border-color); }
+        .header-title { font-size: 32px; font-weight: 900; letter-spacing: -1px; background: linear-gradient(135deg, #059669 0%, #10B981 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer; display: inline-block; }
+
+        .hero { text-align: center; padding: 30px 20px; background: #fff; }
+        .search-box { max-width: 700px; margin: 0 auto; display: flex; border-radius: 30px; overflow: hidden; border: 2px solid var(--primary); box-shadow: 0 10px 20px rgba(16,185,129,0.15); }
+        .search-box select, .search-box input, .search-box button { padding: 16px; border: none; outline: none; font-size: 16px; }
+        .search-box select { border-right: 1px solid var(--border-color); font-weight: bold; color: var(--primary); background: #fff; }
+        .search-box input { flex: 1; min-width: 0; }
+        .search-box button { padding: 0 25px; font-weight: bold; cursor: pointer; color: #fff; background: var(--text-main); transition: 0.2s;}
+        
+        .container { max-width: 1100px; margin: 20px auto; padding: 0 20px; padding-bottom: 50px; }
+        .dashboard { display: none; margin-bottom: 30px; }
+        .dashboard h2 { font-size: 22px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;}
+        .dashboard h2 span { background: #DCFCE7; color: var(--primary-dark); font-size: 12px; padding: 4px 10px; border-radius: 20px; font-weight: 700;}
+        
+        .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .stat-card { background: #fff; padding: 20px; border-radius: 20px; border: 1px solid var(--border-color); text-align: center; }
+        .stat-card .title { font-size: 13px; color: #6B7280; margin-bottom: 5px; font-weight: 600;}
+        .stat-card .value { font-size: 22px; font-weight: 800; color: var(--text-main); word-break: break-all;}
+
+        .chart-section, .ai-section, .card { background: #fff; padding: 24px; border-radius: 20px; border: 1px solid var(--border-color); margin-top: 20px; }
+        .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;}
+        .chart-header h3 { margin: 0; font-size: 18px; font-weight: 800;}
+        .tab-group { display: flex; background: #F3F4F6; border-radius: 12px; padding: 4px; gap: 4px;}
+        .tab-btn { border: none; background: transparent; padding: 6px 15px; border-radius: 8px; cursor: pointer; font-weight: 700; color: #6B7280; font-size: 13px; }
+        .tab-btn.active { background: #fff; color: var(--text-main); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .chart-container { position: relative; height: 250px; width: 100%; }
+
+        .trend-stats-container { display: flex; background: #F9FAFB; border-radius: 16px; margin-top: 20px; text-align: center; border: 1px solid var(--border-color); overflow: hidden; }
+        .trend-col { flex: 1; padding: 15px 5px; border-right: 1px solid var(--border-color); }
+        .trend-col:last-child { border-right: none; }
+        .trend-period { font-weight: 700; color: #4B5563; margin-bottom: 6px; font-size: 12px;}
+        .trend-val { font-weight: 800; font-size: 13px;}
+        .up { color: #10B981; } .down { color: #EF4444; } .same { color: #6B7280; }
+
+        .ai-btn { background: var(--primary); color: white; border: none; padding: 16px; border-radius: 12px; font-weight: bold; font-size: 16px; cursor: pointer; width: 100%; }
+        
+        .bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;}
+        
+        .list { list-style: none; padding: 0; margin: 0; }
+        .list li { padding: 12px 0; border-bottom: 1px solid #F9FAFB; display: flex; align-items: center; justify-content: space-between; }
+        .rank-box { width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; margin-right: 12px; flex-shrink: 0; font-size: 12px;}
+        .rank-top { background: var(--primary); color: white; }
+        .rank-normal { background: #F3F4F6; color: #6B7280; }
+        .list-text { font-size: 14px; font-weight: 600; color: #111827; line-height: 1.4; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+        .time-text { font-size: 11px; color: #9CA3AF; margin-left: 10px; white-space: nowrap;}
+        .news-link { text-decoration: none; color: inherit; display: flex; align-items: center; width: 100%; overflow: hidden;}
+
+        /* 💡 스마트폰(모바일) 반응형 레이아웃 처리 */
+        @media (max-width: 768px) {
+            .stat-grid, .bottom-grid { grid-template-columns: 1fr; }
+            .search-box { flex-direction: column; border-radius: 15px; }
+            .search-box select, .search-box input, .search-box button { width: 100%; border-radius: 0; border-right: none; border-bottom: 1px solid var(--border-color); box-sizing: border-box; }
+            .search-box select { border-bottom: 1px solid var(--primary); }
+            .trend-stats-container { flex-wrap: wrap; }
+            .trend-col { min-width: 45%; border-bottom: 1px solid var(--border-color); }
+            .trend-col:nth-child(even) { border-right: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-title" onclick="location.reload();">My Keyword Pro</div>
+    </header>
+
+    <section class="hero">
+        <div class="search-box">
+            <select id="searchPlatform"><option value="naver">네이버</option></select>
+            <input type="text" id="searchInput" placeholder="키워드 입력 후 엔터">
+            <button onclick="executeSearch()">분석하기</button>
+        </div>
+    </section>
+
+    <div class="container">
+        <div id="dashboardSection" class="dashboard">
+            <h2><strong id="resultKeyword">키워드</strong> <span>분석완료</span></h2>
+            <div class="stat-grid">
+                <div class="stat-card"><div class="title">총 검색량</div><div class="value" id="valTotal">0</div></div>
+                <div class="stat-card"><div class="title">PC 검색량</div><div class="value" id="valPc" style="color: #3B82F6;">0</div></div>
+                <div class="stat-card"><div class="title">모바일 검색량</div><div class="value" id="valMobile" style="color: var(--primary);">0</div></div>
+            </div>
+
+            <div class="chart-section">
+                <div class="chart-header">
+                    <h3>📈 트렌드</h3>
+                    <div class="tab-group">
+                        <button class="tab-btn active" id="tab-date" onclick="renderChart('date')">일</button>
+                        <button class="tab-btn" id="tab-week" onclick="renderChart('week')">주</button>
+                        <button class="tab-btn" id="tab-month" onclick="renderChart('month')">월</button>
+                    </div>
+                </div>
+                <div class="chart-container"><canvas id="trendChart"></canvas></div>
+                <div class="trend-stats-container">
+                    <div class="trend-col"><div class="trend-period">7일 증감</div><div id="stat7" class="trend-val">-</div></div>
+                    <div class="trend-col"><div class="trend-period">30일 증감</div><div id="stat30" class="trend-val">-</div></div>
+                    <div class="trend-col"><div class="trend-period">3개월 증감</div><div id="stat90" class="trend-val">-</div></div>
+                    <div class="trend-col"><div class="trend-period">1년 증감</div><div id="stat365" class="trend-val">-</div></div>
+                </div>
+            </div>
+
+            <div class="ai-section">
+                <textarea id="styleInput" style="width:100%; height:60px; padding:15px; border-radius:12px; border:1px solid #ddd; margin-bottom:15px; outline:none; resize:vertical; font-family:inherit; box-sizing: border-box;" placeholder="[선택] 참고할 블로그 문체 입력"></textarea>
+                <button class="ai-btn" id="aiBtn" onclick="generateAI()">AI 블로그 글 작성하기</button>
+                <div id="blogResultBox" style="display:none; margin-top:20px; padding:20px; background:#f9f9f9; border-radius:12px; border: 1px solid #E5E7EB; font-size: 14px;">
+                    <div id="blogContent" style="white-space: pre-wrap; line-height: 1.8;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-grid">
+            <div class="card">
+                <h3 style="margin: 0 0 15px 0; font-size: 16px;">🔥 실시간 뉴스</h3>
+                <ul class="list" id="trendingList"></ul>
+            </div>
+            <div class="card">
+                <h3 style="margin: 0 0 15px 0; font-size: 16px;">🕒 최근 기록</h3>
+                <ul class="list" id="historyList"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 💡 백엔드 통신 주소를 절대경로(http://localhost...)가 아닌 상대경로(/api/...)로 변경하여 스마트폰 접속 대응
+        let myChart = null; let globalTrendData = []; 
+        
+        async function executeSearch() {
+            const keyword = document.getElementById('searchInput').value;
+            if(!keyword.trim()) return alert('키워드를 입력해주세요.');
+            try {
+                const response = await fetch(`/api/search?platform=naver&keyword=${encodeURIComponent(keyword)}`);
+                const data = await response.json();
+                if (response.ok) {
+                    document.getElementById('dashboardSection').style.display = 'block';
+                    document.getElementById('resultKeyword').innerText = data.keyword;
+                    const totalSearch = (data.monthly_pc_search || 0) + (data.monthly_mobile_search || 0);
+                    document.getElementById('valTotal').innerText = totalSearch.toLocaleString();
+                    document.getElementById('valPc').innerText = (data.monthly_pc_search || 0).toLocaleString();
+                    document.getElementById('valMobile').innerText = (data.monthly_mobile_search || 0).toLocaleString();
+                    loadHistory(); drawTrendChart(keyword, totalSearch);
+                } else alert(`오류: ${data.detail}`);
+            } catch (e) { alert('서버 오류 발생'); }
+        }
+
+        async function drawTrendChart(keyword, totalSearch) {
+            try {
+                const response = await fetch(`/api/datalab?keyword=${encodeURIComponent(keyword)}`);
+                const result = await response.json();
+                if(!response.ok) return;
+                globalTrendData = result.results[0].data;
+                updateTrendStats(totalSearch); renderChart('date');
+            } catch (e) {}
+        }
+
+        function renderChart(type) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`tab-${type}`).classList.add('active');
+            let labels = [], chartData = [];
+            if (type === 'date') { const sliced = globalTrendData.slice(-30); labels = sliced.map(d => d.period.substring(5, 10)); chartData = sliced.map(d => d.ratio); }
+            else if (type === 'week') { const sliced = globalTrendData.slice(-90); for(let i=0; i<sliced.length; i+=7) { let chunk = sliced.slice(i, i+7); labels.push(chunk[0].period.substring(5, 10)); chartData.push(chunk.reduce((a, b) => a + b.ratio, 0)/chunk.length); } }
+            else { let mData = {}; globalTrendData.forEach(d => { let m = d.period.substring(0, 7); if(!mData[m]) mData[m] = {s: 0, c: 0}; mData[m].s += d.ratio; mData[m].c++; }); for(let [m, v] of Object.entries(mData)) { labels.push(m.substring(2)); chartData.push(v.s/v.c); } }
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            if (myChart) myChart.destroy();
+            myChart = new Chart(ctx, { type: 'line', data: { labels: labels, datasets: [{ data: chartData, borderColor: '#3B82F6', backgroundColor: 'rgba(59, 130, 246, 0.1)', borderWidth: 3, fill: true, tension: 0.4, pointRadius: 0 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { position: 'right', beginAtZero: true }, x: { grid: { display: false } } } } });
+        }
+
+        function updateTrendStats(totalSearch) {
+            const daily = totalSearch / 30;
+            const calc = (days) => {
+                if(globalTrendData.length < days * 2) return { t: '-', c: 'same' };
+                const c = globalTrendData.slice(-days).reduce((a,b) => a+b.ratio, 0), p = globalTrendData.slice(-days*2, -days).reduce((a,b) => a+b.ratio, 0);
+                if(p === 0) return { t: '0 (0%)', c: 'same' };
+                const r = (c-p)/p, v = Math.round(daily * days * r);
+                return { t: `${r>0?'▲':'▼'} ${Math.abs(v).toLocaleString()} (${Math.abs(r*100).toFixed(1)}%)`, c: r>0?'up':'down' };
+            };
+            [ {id:'stat7', d:7}, {id:'stat30', d:30}, {id:'stat90', d:90}, {id:'stat365', d:182} ].forEach(s => {
+                const res = calc(s.d);
+                const el = document.getElementById(s.id);
+                el.innerText = res.t; el.className = `trend-val ${res.c}`;
+            });
+        }
+
+        async function generateAI() {
+            const btn = document.getElementById('aiBtn');
+            const content = document.getElementById('blogContent');
+            const keyword = document.getElementById('searchInput').value;
+            if(!keyword) return alert('키워드를 먼저 분석해주세요.');
+            
+            btn.disabled = true; btn.innerText = 'AI 작성 중...';
+            document.getElementById('blogResultBox').style.display = 'block'; 
+            content.innerHTML = '<span style="color:#10B981;">AI가 맞춤형 글을 생성 중입니다... (약 10초 소요)</span>';
+            
+            try {
+                const res = await fetch(`/api/generate_blog`, { 
+                    method: 'POST', headers: {'Content-Type': 'application/json'}, 
+                    body: JSON.stringify({ keyword: keyword, style_text: document.getElementById('styleInput').value }) 
+                });
+                const d = await res.json(); 
+                if(res.ok) content.innerHTML = d.blog_content.replace(/\n/g, '<br>');
+                else content.innerHTML = `<span style="color:red;">오류: ${d.detail}</span>`;
+            } catch(e) { content.innerHTML = '<span style="color:red;">통신 실패</span>'; } 
+            finally { btn.disabled = false; btn.innerText = 'AI 블로그 글 작성하기'; }
+        }
+
+        async function loadTrending() { 
+            try { 
+                const r = await fetch('/api/trending'); 
+                const d = await r.json(); 
+                document.getElementById('trendingList').innerHTML = d.map(i => `
+                    <li><a href="${i.link}" target="_blank" class="news-link"><div class="rank-box ${i.rank <= 3 ? 'rank-top' : 'rank-normal'}">${i.rank}</div><span class="list-text">${i.keyword}</span></a></li>
+                `).join(''); 
+            } catch(e){} 
+        }
+
+        async function loadHistory() { 
+            try { 
+                const r = await fetch('/api/history'); 
+                const d = await r.json(); 
+                document.getElementById('historyList').innerHTML = d.map(i => `
+                    <li><span class="list-text">${i.keyword}</span><span class="time-text">${i.date.substring(5, 16)}</span></li>
+                `).join(''); 
+            } catch(e){} 
+        }
+
+        window.addEventListener('DOMContentLoaded', () => { 
+            loadTrending(); loadHistory(); 
+            document.getElementById('searchInput').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') executeSearch();
+            });
+        });
+    </script>
+</body>
+</html>
